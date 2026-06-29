@@ -1,0 +1,550 @@
+  openapi: 3.1.0
+
+  info:
+    title: Credit Check API
+    description: |
+      API de verificación de crédito para empresas de BigCo Inc.
+      
+      Permite gestionar empresas, cuentas, actividades, historial de verificaciones
+      y ejecutar una verificación de crédito segura mediante autenticación por token.
+      
+      La API sigue un enfoque API First y todos los endpoints están protegidos
+      mediante Bearer Token Authentication.
+    version: 1.0.0
+
+  servers:
+    - url: http://localhost:8080
+      description: Servidor Local
+
+  tags:
+    - name: Empresa
+      description: Operaciones relacionadas con empresas
+    - name: Cuenta
+      description: Operaciones relacionadas con cuentas
+    - name: Actividad
+      description: Actividades asociadas a empresas o cuentas
+    - name: VerificacionCredito
+      description: Servicio seguro de verificación de crédito
+    - name: Historial
+      description: Consulta del historial de verificaciones
+
+  paths:
+    /empresa:
+      get:
+        tags:
+          - Empresa
+        summary: Listar empresas
+        description: Obtiene la lista completa de empresas registradas.
+        security:
+          - BearerAuth: []
+        responses:
+          "200":
+            description: Lista de empresas obtenida correctamente.
+            content:
+              application/json:
+                schema:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/Empresa"
+
+      post:
+        tags:
+          - Empresa
+        summary: Crear empresa
+        description: Registra una nueva empresa en el sistema.
+        security:
+          - BearerAuth: []
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Empresa"
+        responses:
+          "201":
+            description: Empresa creada correctamente.
+          "401":
+            description: Token inválido o no enviado.
+
+    /empresa/{id}:
+      get:
+        tags:
+          - Empresa
+        summary: Obtener empresa por ID
+        description: Obtiene una empresa específica utilizando su identificador.
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            description: Identificador único de la empresa.
+            schema:
+              type: string
+              example: EMP001
+        responses:
+          "200":
+            description: Empresa encontrada.
+            content:
+              application/json:
+                schema:
+                  $ref: "#/components/schemas/Empresa"
+          "404":
+            description: Empresa no encontrada.
+
+      put:
+        tags:
+          - Empresa
+        summary: Actualizar empresa
+        description: Actualiza los datos de una empresa existente.
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema:
+              type: string
+              example: EMP001
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Empresa"
+        responses:
+          "200":
+            description: Empresa actualizada correctamente.
+          "404":
+            description: Empresa no encontrada.
+
+      delete:
+        tags:
+          - Empresa
+        summary: Eliminar empresa
+        description: Elimina una empresa del sistema.
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema:
+              type: string
+              example: EMP001
+        responses:
+          "204":
+            description: Empresa eliminada correctamente.
+          "404":
+            description: Empresa no encontrada.
+
+    /cuenta:
+      get:
+        tags:
+          - Cuenta
+        summary: Listar cuentas
+        description: Obtiene la lista de cuentas registradas.
+        security:
+          - BearerAuth: []
+        responses:
+          "200":
+            description: Lista de cuentas obtenida correctamente.
+            content:
+              application/json:
+                schema:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/Cuenta"
+
+      post:
+        tags:
+          - Cuenta
+        summary: Crear cuenta
+        description: Registra una cuenta asociada a una empresa.
+        security:
+          - BearerAuth: []
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cuenta"
+        responses:
+          "201":
+            description: Cuenta creada correctamente.
+
+    /cuenta/{id}:
+      get:
+        tags:
+          - Cuenta
+        summary: Obtener cuenta por ID
+        description: Obtiene una cuenta específica por su identificador.
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema:
+              type: string
+              example: CTA001
+        responses:
+          "200":
+            description: Cuenta encontrada.
+            content:
+              application/json:
+                schema:
+                  $ref: "#/components/schemas/Cuenta"
+          "404":
+            description: Cuenta no encontrada.
+
+      put:
+        tags:
+          - Cuenta
+        summary: Actualizar cuenta
+        description: Actualiza el límite de gasto y porcentaje de descuento de una cuenta.
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema:
+              type: string
+              example: CTA001
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cuenta"
+        responses:
+          "200":
+            description: Cuenta actualizada correctamente.
+          "404":
+            description: Cuenta no encontrada.
+
+      delete:
+        tags:
+          - Cuenta
+        summary: Eliminar cuenta
+        description: Elimina una cuenta del sistema.
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: id
+            in: path
+            required: true
+            schema:
+              type: string
+              example: CTA001
+        responses:
+          "204":
+            description: Cuenta eliminada correctamente.
+          "404":
+            description: Cuenta no encontrada.
+
+    /actividad:
+      get:
+        tags:
+          - Actividad
+        summary: Listar actividades
+        description: Obtiene las actividades registradas para empresas o cuentas.
+        security:
+          - BearerAuth: []
+        responses:
+          "200":
+            description: Lista de actividades obtenida correctamente.
+            content:
+              application/json:
+                schema:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/Actividad"
+
+      post:
+        tags:
+          - Actividad
+        summary: Crear actividad
+        description: Registra una actividad relacionada con una empresa o cuenta.
+        security:
+          - BearerAuth: []
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Actividad"
+        responses:
+          "201":
+            description: Actividad creada correctamente.
+
+    /verificarCredito:
+      post:
+        tags:
+          - VerificacionCredito
+        summary: Ejecutar verificación de crédito
+        description: |
+          Método seguro que acepta un nombreEmpresa y devuelve una calificacion
+          entre 1 y 10. Esta calificación puede ser utilizada para ajustar el
+          limiteGasto y el porcentajeDescuento estándar de BigCo.
+        security:
+          - BearerAuth: []
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SolicitudVerificacionCredito"
+        responses:
+          "200":
+            description: Verificación de crédito ejecutada correctamente.
+            content:
+              application/json:
+                schema:
+                  $ref: "#/components/schemas/ResultadoVerificacionCredito"
+          "400":
+            description: Datos inválidos para la verificación.
+          "401":
+            description: Token inválido o no enviado.
+
+    /historial/{nombreEmpresa}:
+      get:
+        tags:
+          - Historial
+        summary: Consultar historial de verificaciones
+        description: Obtiene el historial de verificaciones usando el mismo nombreEmpresa utilizado en la verificación inicial.
+        security:
+          - BearerAuth: []
+        parameters:
+          - name: nombreEmpresa
+            in: path
+            required: true
+            description: Nombre de la empresa consultada.
+            schema:
+              type: string
+              example: Constructora Sol S.A.
+        responses:
+          "200":
+            description: Historial obtenido correctamente.
+            content:
+              application/json:
+                schema:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/HistorialVerificacion"
+          "404":
+            description: Historial no encontrado.
+
+  components:
+    securitySchemes:
+      BearerAuth:
+        type: http
+        scheme: bearer
+        bearerFormat: JWT
+
+    schemas:
+      Empresa:
+        type: object
+        required:
+          - id
+          - nombreEmpresa
+          - ciudad
+          - estadoProvincia
+          - pais
+          - estado
+        properties:
+          id:
+            type: string
+            description: Identificador único de la empresa.
+          nombreEmpresa:
+            type: string
+            description: Nombre comercial o legal de la empresa.
+          direccionCalle:
+            type: string
+          ciudad:
+            type: string
+          estadoProvincia:
+            type: string
+          codigoPostal:
+            type: string
+          pais:
+            type: string
+          telefono:
+            type: string
+          correoElectronico:
+            type: string
+            format: email
+          estado:
+            type: string
+            example: ACTIVA
+          fechaCreacion:
+            type: string
+            format: date-time
+          fechaActualizacion:
+            type: string
+            format: date-time
+        example:
+          id: EMP001
+          nombreEmpresa: Constructora Sol S.A.
+          direccionCalle: Av. España 123
+          ciudad: Asunción
+          estadoProvincia: Central
+          codigoPostal: "1209"
+          pais: Paraguay
+          telefono: "021555123"
+          correoElectronico: contacto@sol.com.py
+          estado: ACTIVA
+          fechaCreacion: "2026-01-15T10:00:00Z"
+          fechaActualizacion: "2026-06-20T15:30:00Z"
+
+      Cuenta:
+        type: object
+        required:
+          - id
+          - empresaId
+          - division
+          - limiteGasto
+          - porcentajeDescuento
+        properties:
+          id:
+            type: string
+            description: Identificador único de la cuenta.
+          empresaId:
+            type: string
+            description: Identificador de la empresa asociada.
+          division:
+            type: string
+            description: División o área de la empresa.
+          limiteGasto:
+            type: number
+            format: decimal
+            description: Límite base de gasto asignado a la cuenta.
+          porcentajeDescuento:
+            type: number
+            format: decimal
+            description: Porcentaje de descuento asignado a la cuenta.
+          estado:
+            type: string
+          fechaCreacion:
+            type: string
+            format: date-time
+          fechaActualizacion:
+            type: string
+            format: date-time
+        example:
+          id: CTA001
+          empresaId: EMP001
+          division: Comercial
+          limiteGasto: 5000
+          porcentajeDescuento: 5
+          estado: ACTIVA
+          fechaCreacion: "2026-01-15T10:30:00Z"
+          fechaActualizacion: "2026-06-20T15:30:00Z"
+
+      Actividad:
+        type: object
+        required:
+          - id
+          - empresaId
+          - tipoActividad
+          - fechaProgramada
+        properties:
+          id:
+            type: string
+          empresaId:
+            type: string
+          cuentaId:
+            type: string
+            nullable: true
+          tipoActividad:
+            type: string
+          fechaProgramada:
+            type: string
+            format: date-time
+          notas:
+            type: string
+          estado:
+            type: string
+          fechaCreacion:
+            type: string
+            format: date-time
+          fechaActualizacion:
+            type: string
+            format: date-time
+        example:
+          id: ACT001
+          empresaId: EMP001
+          cuentaId: CTA001
+          tipoActividad: REVISION_CREDITO
+          fechaProgramada: "2026-07-01T09:00:00Z"
+          notas: Revisión periódica para actualización de límite de gasto.
+          estado: PENDIENTE
+          fechaCreacion: "2026-06-20T08:00:00Z"
+          fechaActualizacion: "2026-06-20T08:00:00Z"
+
+      SolicitudVerificacionCredito:
+        type: object
+        required:
+          - nombreEmpresa
+        properties:
+          nombreEmpresa:
+            type: string
+            description: Nombre de la empresa para ejecutar la verificación.
+        example:
+          nombreEmpresa: Constructora Sol S.A.
+
+      ResultadoVerificacionCredito:
+        type: object
+        properties:
+          nombreEmpresa:
+            type: string
+          calificacion:
+            type: integer
+            minimum: 1
+            maximum: 10
+          limiteGastoSugerido:
+            type: number
+          porcentajeDescuentoSugerido:
+            type: number
+          observacion:
+            type: string
+          fechaSolicitada:
+            type: string
+            format: date-time
+        example:
+          nombreEmpresa: Constructora Sol S.A.
+          calificacion: 8
+          limiteGastoSugerido: 12000
+          porcentajeDescuentoSugerido: 10
+          observacion: Empresa con buen historial interno. Se recomienda aumentar el límite de gasto y el porcentaje de descuento.
+          fechaSolicitada: "2026-06-22T16:00:00Z"
+
+      HistorialVerificacion:
+        type: object
+        required:
+          - identificador
+          - nombreEmpresa
+          - fechaSolicitada
+          - calificacion
+        properties:
+          identificador:
+            type: string
+            description: Identificador único del registro histórico.
+          nombreEmpresa:
+            type: string
+          fechaSolicitada:
+            type: string
+            format: date-time
+          calificacion:
+            type: integer
+            minimum: 1
+            maximum: 10
+        example:
+          identificador: HIS001
+          nombreEmpresa: Constructora Sol S.A.
+          fechaSolicitada: "2026-06-22T16:00:00Z"
+          calificacion: 8
+
+  security:
+    - BearerAuth: []
